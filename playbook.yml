@@ -1,0 +1,33 @@
+---
+- name: To Automate running of application
+  hosts: web
+  become: yes
+
+  tasks:
+    - name: Updating system
+      apt:
+        update_cache: yes
+
+    - name: Installing software
+      apt:
+        name:
+          - git
+          - nodejs
+          - npm
+        state: present
+    
+    - name: Clone the repo
+      git:
+        repo: https://github.com/priyabuss2004/node-app.git
+        dest: /home/ubuntu/node-app
+        update: yes
+        
+    - name: Run a command inside node-app folder
+      shell: npm install
+      args:
+        chdir: /home/ubuntu/node-app
+
+    - name: Start application
+      shell: nohup npm start > app.log 2>&1 &
+      args:
+        chdir: /home/ubuntu/node-app
